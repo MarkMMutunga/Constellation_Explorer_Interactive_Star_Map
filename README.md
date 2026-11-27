@@ -42,6 +42,14 @@ Just open `index.html` in a modern browser. No build or server required.
 python -m http.server 8000
 ```
 
+## Constellations (24)
+
+Orion, Ursa Major, Cassiopeia, Cygnus, Leo, Taurus, Scorpius, Gemini, Lyra, Pegasus, Andromeda, Perseus, Canis Major, Canis Minor, Ursa Minor, Cepheus, Draco, Aquila, Corona Borealis, Hercules, Boötes, Virgo, Sagittarius, Capricornus
+
+## Deep Sky Objects (sample)
+
+Orion Nebula (M42), Andromeda Galaxy (M31), Pleiades (M45), Hercules Cluster (M13), Ring Nebula (M57), Whirlpool Galaxy (M51), Double Cluster (NGC 869/884), Sirius A & B, Cat's Eye Nebula (NGC 6543), Eagle Nebula (M16), Virgo Cluster (M87), Lagoon Nebula (M8), Dumbbell Nebula (M27)
+
 ## Tech Stack
 
 - Vanilla HTML / CSS / JavaScript
