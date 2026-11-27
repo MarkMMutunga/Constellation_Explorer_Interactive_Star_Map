@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive constellation explorer with 24 constellations, deep sky objects, mythology, and star data. Explore the night sky in your browser." />
+  <meta name="keywords" content="constellation, stars, astronomy, night sky, star map, zodiac, mythology" />
+  <meta name="author" content="Constellation Explorer" />
+  <meta name="theme-color" content="#070714" />
+  <title>✦ Constellation Explorer — Interactive Star Map</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <script>
+    // Surface any runtime error on the page instead of leaving a blank screen
+    window.addEventListener("error", function (e) {
+      var o = document.getElementById("error-overlay");
+      if (!o) return;
+      var file = e.filename ? String(e.filename).split(/[\\/]/).pop() : "?";
+      var loc = file + ":" + (e.lineno || "?") + ":" + (e.colno || "?");
+      var stack = (e.error && e.error.stack) ? String(e.error.stack).split("\n").slice(0, 4).join("\n") : "";
+      o.textContent = "⚠ " + e.message + "\n" + loc + (stack ? "\n" + stack : "");
+      o.classList.remove("hidden");
+      try { console.error(e.error || e.message); } catch (_) {}
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      var o = document.getElementById("error-overlay");
+      if (!o) return;
+      o.textContent = "⚠ Promise: " + ((e.reason && e.reason.message) || e.reason);
+      o.classList.remove("hidden");
+    });
+  </script>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader-star">✦</div>
+    <div class="loader-text">Charting the stars...</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <div id="error-overlay" class="hidden"></div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070714;color:#ffdd88;font-family:sans-serif;font-size:1.1rem;z-index:1001">
+      ✦ Constellation Explorer needs JavaScript enabled to draw the star map.
+    </div>
+  </noscript>
+  <script>
+    // Failsafe: always dismiss the loading screen, even if script.js errors out
+    setTimeout(function () {
+      var ls = document.getElementById("loading-screen");
+      if (!ls) return;
+      ls.classList.add("hidden");
+      setTimeout(function () { if (ls.parentNode) ls.remove(); }, 600);
+    }, 4000);
+  </script>
+
+  <header>
+    <div class="header-top">
+      <h1>✦ Constellation Explorer</h1>
+      <span id="count-label">24 constellations</span>
+    </div>
+    <p>Click to explore · Scroll to zoom · Drag to pan · <kbd>?</kbd> for shortcuts</p>
+    <div class="controls">
+      <div class="search-wrap">
+        <input id="search" type="text" placeholder="Search constellations..." autocomplete="off" />
+        <div id="autocomplete-list"></div>
+      </div>
+      <select id="sort-select" aria-label="Sort">
+        <option value="default">Default</option>
+        <option value="name">Name A–Z</option>
+        <option value="season">By season</option>
+        <option value="stars">Star count</option>
+        <option value="area">By area</option>
+      </select>
+      <select id="hemi-select" aria-label="Hemisphere">
+        <option value="all">All sky</option>
+        <option value="Northern">Northern</option>
+        <option value="Southern">Southern</option>
+        <option value="Both">Both</option>
+      </select>
+      <button id="random-btn" title="Random constellation (R)">Random</button>
+      <button id="compare-btn" title="Compare constellations">Compare</button>
+      <button id="favorites-btn" title="Filter favorites (F)">Favorites</button>
+      <button id="tour-btn" title="Guided tour (T)">Tour</button>
+      <button id="reset-btn" title="Reset view (0)">Reset</button>
+      <button id="home-btn" title="Go home / clear all">Home</button>
+      <button id="screenshot-btn" title="Save as PNG">Screenshot</button>
+    </div>
+    <div id="cotd">✦ Constellation of the day: <strong id="cotd-name"></strong> <span id="cotd-hint"></span></div>
+    <div id="did-you-know">💡 <span id="dyk-text">Loading facts...</span></div>
+    <div id="status-readout">Initializing...</div>
+    <div id="tour-bar" class="hidden">
+      <button id="tour-prev" title="Previous">◀</button>
+      <span id="tour-status"></span>
+      <button id="tour-next" title="Next">▶</button>
+      <button id="tour-stop" title="Stop tour">✕</button>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="sky"></canvas>
+
+    <aside id="info-panel" class="hidden">
+      <button id="close-btn" aria-label="Close">&times;</button>
+      <div class="panel-header">
+        <h2 id="c-name"></h2>
+        <button id="fav-btn" aria-label="Toggle favorite"></button>
+      </div>
+      <div id="c-meta"></div>
+      <p id="c-desc"></p>
+      <div id="c-tabs">
+        <button id="tab-facts" class="active">Facts</button>
+        <button id="tab-myth">Mythology</button>
+        <button id="tab-stars">Stars</button>
+        <button id="tab-stats">Stats</button>
+      </div>
+      <div id="tab-content-facts">
+        <ul id="c-facts"></ul>
+      </div>
+      <div id="tab-content-myth" class="hidden">
+        <p id="c-myth"></p>
+      </div>
+      <div id="tab-content-stars" class="hidden">
+        <ul id="c-stars-list"></ul>
+      </div>
+      <div id="tab-content-stats" class="hidden">
+        <dl id="c-stats"></dl>
+      </div>
+      <div class="panel-footer">
+        <button id="share-btn">Share</button>
+        <a id="wiki-link" target="_blank" rel="noopener">Wikipedia ↗</a>
+      </div>
+    </aside>
+
+    <div id="tooltip" class="hidden"></div>
+
+    <div id="legend">
+      <span><i style="background:#6699ff"></i>Winter</span>
+      <span><i style="background:#66cc88"></i>Spring</span>
+      <span><i style="background:#ffcc44"></i>Summer</span>
+      <span><i style="background:#ff8844"></i>Autumn</span>
+    </div>
+
+    <div id="zoom-controls">
+      <button id="zoom-in">+</button>
+      <button id="zoom-out">−</button>
+      <input id="zoom-slider" type="range" min="50" max="400" value="100" />
+      <span id="zoom-level">1.0×</span>
+    </div>
+
+    <canvas id="minimap" width="140" height="100"></canvas>
+
+    <button id="settings-btn" title="Settings">⚙</button>
+
+    <div id="settings-panel" class="hidden">
+      <h3>⚙ Settings</h3>
+      <div class="setting-row">
+        <label>Coordinate grid</label>
+        <input id="setting-grid" type="checkbox" />
+      </div>
+      <div class="setting-row">
+        <label>Star names (zoom ≥ 1.5×)</label>
+        <input id="setting-star-names" type="checkbox" checked />
+      </div>
+      <div class="setting-row">
+        <label>Deep sky objects</label>
+        <input id="setting-dso" type="checkbox" checked />
+      </div>
+      <div class="setting-row">
+        <label>Season colors</label>
+        <input id="setting-season-colors" type="checkbox" checked />
+      </div>
+      <div class="setting-row">
+        <label>Background star density</label>
+        <input id="setting-star-density" type="range" min="50" max="400" value="200" />
+        <span id="star-density-val">200</span>
+      </div>
+      <div class="setting-row">
+        <label>Animation speed</label>
+        <input id="setting-anim-speed" type="range" min="0" max="100" value="25" />
+        <span id="anim-speed-val">0.025</span>
+      </div>
+      <div class="setting-row">
+        <label>Twinkle intensity</label>
+        <input id="setting-twinkle" type="range" min="0" max="100" value="50" />
+        <span id="twinkle-val">0.5</span>
+      </div>
+      <button id="settings-reset">Reset to defaults</button>
+    </div>
+
+    <div id="shortcuts-modal" class="hidden">
+      <div class="modal-content">
+        <h3>⌨ Keyboard Shortcuts</h3>
+        <ul>
+          <li><kbd>/</kbd> Focus search</li>
+          <li><kbd>R</kbd> Random constellation</li>
+          <li><kbd>F</kbd> Toggle favorites filter</li>
+          <li><kbd>T</kbd> Toggle guided tour</li>
+          <li><kbd>+</kbd> / <kbd>−</kbd> Zoom in / out</li>
+          <li><kbd>0</kbd> Reset view</li>
+          <li><kbd>→</kbd> / <kbd>←</kbd> Next / previous</li>
+          <li><kbd>G</kbd> Toggle grid</li>
+          <li><kbd>D</kbd> Detail view</li>
+          <li><kbd>C</kbd> Compare mode</li>
+          <li><kbd>S</kbd> Screenshot</li>
+          <li><kbd>Esc</kbd> Close panel / modal</li>
+          <li><kbd>?</kbd> Show shortcuts</li>
+        </ul>
+        <button id="close-shortcuts">Close</button>
+      </div>
+    </div>
+
+    <div id="detail-overlay" class="hidden">
+      <div id="detail-canvas-wrap">
+        <canvas id="detail-canvas"></canvas>
+        <button id="detail-close" title="Close detail view (Esc)">✕</button>
+        <div id="detail-nav">
+          <button id="detail-prev" title="Previous">◀</button>
+          <span id="detail-name"></span>
+          <button id="detail-next" title="Next">▶</button>
+        </div>
+      </div>
+      <div id="detail-sidebar">
+        <h2 id="detail-title"></h2>
+        <p id="detail-desc"></p>
+        <div id="detail-season-badge"></div>
+        <div id="detail-myth"></div>
+        <div id="detail-stars"></div>
+      </div>
+    </div>
+
+    <div id="compare-overlay" class="hidden">
+      <div class="compare-header">
+        <h2>⚔ Compare Constellations</h2>
+        <button id="compare-close" title="Close (Esc)">✕</button>
+      </div>
+      <div class="compare-content">
+        <div class="compare-col" id="compare-col-1"></div>
+        <div class="compare-col" id="compare-col-2"></div>
+      </div>
+      <div class="compare-picker">
+        <label>First:</label>
+        <select id="compare-select-1"></select>
+        <label>Second:</label>
+        <select id="compare-select-2"></select>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js?v=7"></script>
+</body>
+</html>
