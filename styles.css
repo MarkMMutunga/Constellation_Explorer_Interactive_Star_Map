@@ -147,7 +147,7 @@ header p{
   color:var(--text-bright);
 }
 
-#sort-select{
+#sort-select,#hemi-select{
   padding:.35rem .5rem;
   border:1px solid var(--border-light);
   border-radius:6px;
@@ -158,7 +158,7 @@ header p{
   outline:none;
 }
 
-#sort-select:focus{border-color:var(--accent)}
+#sort-select:focus,#hemi-select:focus{border-color:var(--accent)}
 
 #random-btn,#favorites-btn,#tour-btn,#reset-btn,#home-btn,#screenshot-btn{
   padding:.35rem .8rem;
