@@ -98,7 +98,7 @@
   </header>
 
   <main>
-    <canvas id="sky"></canvas>
+    <canvas id="sky" role="img" aria-label="Interactive star map of constellations"></canvas>
 
     <aside id="info-panel" class="hidden">
       <button id="close-btn" aria-label="Close">&times;</button>
@@ -188,7 +188,7 @@
       <button id="settings-reset">Reset to defaults</button>
     </div>
 
-    <div id="shortcuts-modal" class="hidden">
+    <div id="shortcuts-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
       <div class="modal-content">
         <h3>⌨ Keyboard Shortcuts</h3>
         <ul>
