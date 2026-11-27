@@ -1,0 +1,16 @@
+{
+  "name": "Constellation Explorer - Interactive Star Map",
+  "short_name": "Constellations",
+  "description": "Interactive constellation explorer with 24 constellations, deep sky objects, mythology, and star data.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070714",
+  "theme_color": "#070714",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
